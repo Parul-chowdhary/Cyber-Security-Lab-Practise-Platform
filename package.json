@@ -1,0 +1,9 @@
+{
+  "name": "nullbyte-cyber-academy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Frontend asset metadata for the NullByte Cyber Academy Django application.",
+  "scripts": {
+    "test": "echo \"Frontend assets have no standalone npm test suite; run pytest for application tests.\""
+  }
+}

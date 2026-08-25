@@ -8,6 +8,9 @@ Local-first Django cybersecurity practice platform with 120 synthetic defensive 
 python -m venv .venv
 # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+
+# JavaScript dependency metadata is lockfile-backed as well:
+npm ci
 python manage.py migrate
 python manage.py seed_academy
 python manage.py createsuperuser
