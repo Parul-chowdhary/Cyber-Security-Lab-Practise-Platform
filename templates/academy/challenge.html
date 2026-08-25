@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ challenge.title }} · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page">
+  <!-- Breadcrumbs -->
+  <div class="crumb">
+    <a href="{% url 'catalog' %}">Catalog</a>
+    <span>/</span>
+    <span>{{ challenge.category.name }}</span>
+    <span>/</span>
+    <b>{{ challenge.title }}</b>
+  </div>
+
+  <div class="challenge">
+    <!-- Left Sticky Sidebar: Meta & Objectives -->
+    <aside class="panel sticky">
+      <span class="eyebrow">SCENARIO DETAILS</span>
+      <h2 style="font-size: 20px; margin: 6px 0 16px;">{{ challenge.title }}</h2>
+
+      <div class="meta">
+        <div>
+          <small>DIFFICULTY</small>
+          <b class="diff {{ challenge.difficulty }}">{{ challenge.get_difficulty_display }}</b>
+        </div>
+        <div>
+          <small>MODE</small>
+          <b>{{ challenge.get_mode_display }}</b>
+        </div>
+        <div>
+          <small>REWARD</small>
+          <b style="color: var(--accent);">{{ challenge.points }} pts</b>
+        </div>
+        <div>
+          <small>EST. TIME</small>
+          <b>{{ challenge.estimated_minutes }} min</b>
+        </div>
+      </div>
+
+      <span class="eyebrow" style="margin-top: 10px;">CORE OBJECTIVES</span>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin: 12px 0 20px;">
+        {% for o in challenge.objectives.all %}
+          <div class="objective">
+            <span style="color: var(--accent);">✓</span>
+            <span style="font-size: 13px;">{{ o.title }}</span>
+          </div>
+        {% empty %}
+          <div class="objective">
+            <span style="color: var(--accent);">✓</span>
+            <span style="font-size: 13px;">Analyze evidence and recover the validation flag.</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <!-- Bookmark Lab Action -->
+      <form method="post" action="{% url 'toggle_bookmark' challenge.slug %}">
+        {% csrf_token %}
+        <button type="submit" class="btn full {% if bookmarked %}primary{% else %}ghost{% endif %}">
+          {% if bookmarked %}★ Lab Bookmarked{% else %}☆ Bookmark Scenario{% endif %}
+        </button>
+      </form>
+    </aside>
+
+    <!-- Main Briefing & Workspace Controls -->
+    <div class="stack">
+      <!-- Mission Briefing Panel -->
+      <section class="panel">
+        <span class="eyebrow">MISSION BRIEFING</span>
+        <h1 style="margin-top: 6px;">{{ challenge.title }}</h1>
+        <p class="lead">{{ challenge.summary }}</p>
+
+        <hr>
+
+        <h3>Operational Objective</h3>
+        <p style="color: var(--muted); line-height: 1.7;">{{ challenge.objective }}</p>
+
+        {% if challenge.theory %}
+          <h3 style="margin-top: 20px;">Analyst Background & Theory</h3>
+          <p style="color: var(--muted); line-height: 1.7;">{{ challenge.theory }}</p>
+        {% endif %}
+      </section>
+
+      <!-- Sandbox Runtime Control -->
+      <section class="panel">
+        <span class="eyebrow"><i class="pulse"></i>ISOLATED RUNTIME</span>
+        <h2>Training Environment</h2>
+
+        {% if session %}
+          <div class="session">
+            <div>
+              <small>SESSION ID</small>
+              <b style="font-family: var(--mono);">#{{ session.pk }}</b>
+            </div>
+            <div>
+              <small>TIME REMAINING</small>
+              <b style="color: var(--warning); font-family: var(--mono);">{{ session.expires_at|timeuntil }}</b>
+            </div>
+            <div>
+              <small>ENVIRONMENT</small>
+              <b>Deterministic Safe Simulator</b>
+            </div>
+            <div>
+              <small>STATUS</small>
+              <b style="color: var(--success);">{{ session.state|upper }}</b>
+            </div>
+          </div>
+
+          <div class="row">
+            <a class="btn primary big" href="{% url 'simulation' challenge.slug %}?session={{ session.pk }}">
+              Launch Workspace Terminal →
+            </a>
+            <form method="post" action="{% url 'lab_stop' session.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn danger">Terminate Session</button>
+            </form>
+          </div>
+        {% else %}
+          <p style="color: var(--muted); margin: 12px 0 18px; line-height: 1.6;">
+            Start an isolated simulator instance. The safe simulator runs locally without outbound network access, external APIs, or host shell access.
+          </p>
+          <form method="post" action="{% url 'lab_start' challenge.slug %}">
+            {% csrf_token %}
+            <button type="submit" class="btn primary big">Launch Practice Session</button>
+          </form>
+        {% endif %}
+      </section>
+
+      <!-- Evidence Verification & Flag Submission -->
+      <section class="panel">
+        <span class="eyebrow">EVIDENCE SUBMISSION</span>
+        <h2>Verify Findings</h2>
+        <p style="color: var(--muted); margin-bottom: 14px; font-size: 13px;">
+          Submit the discovered validation flag or evidence token (e.g. <code>FLAG{...}</code> or scenario marker).
+        </p>
+
+        <form method="post" class="flag">
+          {% csrf_token %}
+          {{ form.flag }}
+          <button type="submit" class="btn primary" name="flag" value="1">Verify Evidence</button>
+        </form>
+
+        {% if completion %}
+          <div style="margin-top: 16px; padding: 12px 16px; background: rgba(115, 246, 172, 0.1); border: 1px solid rgba(115, 246, 172, 0.3); border-radius: 8px; color: var(--success); font-weight: 700;">
+            ✓ Completed successfully! +{{ completion.awarded_points }} points awarded to your operator profile.
+          </div>
+        {% endif %}
+      </section>
+
+      <!-- Progressive Hint System -->
+      <section class="panel">
+        <span class="eyebrow">PROGRESSIVE SUPPORT</span>
+        <h2>Investigation Hints</h2>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 12px;">
+          {% for h in challenge.hints.all %}
+            <div class="hint">
+              <div>
+                <b>{{ h.title }}</b>
+                <small style="color: var(--danger);">Penalty: −{{ h.penalty }} pts</small>
+                {% if h.id in used_hints %}
+                  <p style="margin-top: 6px; color: var(--text); background: var(--hover); padding: 10px; border-radius: 6px;">{{ h.text }}</p>
+                {% endif %}
+              </div>
+              {% if h.id not in used_hints %}
+                <form method="post" action="{% url 'reveal_hint' h.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn ghost sm">Reveal (−{{ h.penalty }} pts)</button>
+                </form>
+              {% endif %}
+            </div>
+          {% empty %}
+            <p style="color: var(--muted); font-size: 13px;">No hints recorded for this scenario.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <!-- Private Analyst Investigation Notebook -->
+      <section class="panel">
+        <span class="eyebrow">ANALYST SCRATCHPAD</span>
+        <h2>Investigation Notes</h2>
+        <p style="color: var(--muted); font-size: 13px; margin-bottom: 12px;">Notes are persisted automatically to your local operator profile.</p>
+        <form method="post" action="{% url 'save_note' challenge.slug %}" class="stack">
+          {% csrf_token %}
+          {{ note_form.body }}
+          <div>
+            <button type="submit" class="btn">Save Investigation Notes</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

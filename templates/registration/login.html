@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <form method="post" action="{% url 'login' %}" class="panel authcard" novalidate>
+    {% csrf_token %}
+    <i class="authlogo">N</i>
+    <span class="eyebrow">RETURN TO THE RANGE</span>
+    <h1>Operator Sign In</h1>
+    <p class="auth-intro">Sign in to your local training identity. 100% local authentication with zero external APIs.</p>
+
+    {% if form.non_field_errors %}
+      <div class="form-alert" role="alert">
+        {% for error in form.non_field_errors %}
+          <p>{{ error }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% for field in form %}
+      <label class="form-field{% if field.errors %} has-error{% endif %}">
+        <span>{{ field.label }}</span>
+        {{ field }}
+        {% for error in field.errors %}
+          <small class="field-error" role="alert">{{ error }}</small>
+        {% endfor %}
+      </label>
+    {% endfor %}
+
+    {% if next %}
+      <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
+
+    <button class="btn primary full" type="submit" style="margin-top: 6px;">Sign In to Range</button>
+    <small style="color: var(--muted); text-align: center; display: block; margin-top: 4px;">
+      New operator? <a href="{% url 'register' %}" style="color: var(--accent); font-weight: 700;">Create local account</a>
+    </small>
+  </form>
+</section>
+{% endblock %}

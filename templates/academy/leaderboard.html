@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Operator Leaderboard · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page narrow">
+  <!-- Leaderboard Header -->
+  <div class="pagehead">
+    <div>
+      <span class="eyebrow">
+        <i class="pulse"></i>GLOBAL OPERATOR RANKINGS
+      </span>
+      <h1>Academy Leaderboard</h1>
+      <p>Operators ranked by awarded evidence verification points and completed defensive labs.</p>
+    </div>
+  </div>
+
+  <!-- Rankings Panel -->
+  <div class="panel">
+    {% for p in players %}
+      <div class="rank">
+        <div style="font-family: var(--mono); font-weight: 800; color: {% if forloop.counter == 1 %}#ffd700{% elif forloop.counter == 2 %}#c0c0c0{% elif forloop.counter == 3 %}#cd7f32{% else %}var(--muted){% endif %}; font-size: 14px;">
+          #{{ forloop.counter }}
+        </div>
+        
+        <i class="avatar">{{ p.username|first|upper }}</i>
+        
+        <div>
+          <b style="font-size: 14px; color: var(--text);">{{ p.username }}</b>
+          <span>{{ p.completions.count }} scenarios completed</span>
+        </div>
+        
+        <div style="text-align: right;">
+          <em style="font-family: var(--mono); font-size: 15px; font-weight: 800; color: var(--accent);">{{ p.score }} pts</em>
+        </div>
+      </div>
+    {% empty %}
+      <div class="empty">
+        <p>No scored operators yet. Complete your first practice lab to appear on the leaderboard.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

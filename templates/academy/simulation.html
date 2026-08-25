@@ -1,0 +1,239 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}⚡ Cyber Practice Arena · {{ challenge.title }}{% endblock %}
+
+{% block content %}
+<section class="workspace" data-session="{{ session.pk }}" style="position: relative;">
+  <!-- Matrix Digital Rain Canvas Backdrop (Toggleable) -->
+  <canvas id="matrixCanvas" style="position: fixed; inset: 0; z-index: -1; opacity: 0; pointer-events: none; transition: opacity 0.5s;"></canvas>
+
+  <!-- Workspace Navigation Top HUD -->
+  <div class="workspacebar glass">
+    <div style="display: flex; align-items: center; gap: 14px;">
+      <span class="hud-badge info" style="font-size: 12px; padding: 4px 10px;">⚡ PRACTICE ARENA</span>
+      <b style="font-size: 16px; color: var(--text);">{{ challenge.title }}</b>
+      <span class="diff {{ challenge.difficulty }}">{{ challenge.get_difficulty_display }}</span>
+      <span style="color: var(--accent); font-family: var(--mono); font-weight: bold;">⭐ {{ challenge.points }} PTS</span>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 12px;">
+      <!-- Matrix Rain Visual Effect Toggle -->
+      <button type="button" class="btn ghost sm" id="toggleMatrixBtn" title="Toggle Cyber Matrix Rain">
+        🌧️ <small>Matrix FX</small>
+      </button>
+
+      <!-- CRT Screen Curvature / Scanline Toggle -->
+      <button type="button" class="btn ghost sm" id="toggleCrtBtn" title="Toggle CRT Phosphor Glow">
+        📺 <small>CRT Glow</small>
+      </button>
+
+      <!-- Session Timer -->
+      <div class="hud-item" style="background: var(--hover); padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line);">
+        <span style="color: var(--faint);">SESSION:</span>
+        <b id="sessionTimer" style="color: var(--accent); font-family: var(--mono); font-size: 14px;">--:--</b>
+      </div>
+
+      <!-- Flag Submit Quick Button -->
+      <button type="button" class="btn primary sm" id="openFlagModalBtn">
+        🚩 Verify Flag
+      </button>
+
+      <a class="btn ghost sm" href="{% url 'challenge' challenge.slug %}" title="View Full Mission Brief">
+        ← Briefing
+      </a>
+    </div>
+  </div>
+
+  <!-- Quick Command Helper Toolbar -->
+  <div class="hud-bar" style="background: var(--hover); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+    <span style="color: var(--accent); font-weight: 800; font-family: var(--mono); font-size: 11px;">QUICK TRIAGE COMMANDS:</span>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="help">help</button>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="ls">ls</button>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="cat README.txt">cat README.txt</button>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="status">status</button>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="evidence">evidence</button>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="entropy README.txt">entropy</button>
+    <button type="button" class="quick-cmd-btn btn sm ghost" data-cmd="clear">clear</button>
+    
+    <div style="margin-left: auto; display: flex; align-items: center; gap: 8px;">
+      <span style="color: var(--faint); font-family: var(--mono); font-size: 11px;">MODE: DETERMINISTIC SAFE SIMULATOR</span>
+    </div>
+  </div>
+
+  <!-- Main Multi-Panel Grid -->
+  <div class="workspacegrid">
+    <!-- Left Workspace Panel (Tabs: Terminal, SIEM, Packets, Topology, Notes) -->
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+      <!-- Workspace Navigation Tabs -->
+      <div style="display: flex; gap: 6px; border-bottom: 1px solid var(--line); padding-bottom: 8px;">
+        <button type="button" class="workspace-tab-btn btn primary sm" data-tab="tab-terminal">💻 Terminal Console</button>
+        <button type="button" class="workspace-tab-btn btn ghost sm" data-tab="tab-siem">📊 SIEM Log Query</button>
+        <button type="button" class="workspace-tab-btn btn ghost sm" data-tab="tab-packet">🔍 Packet Disassembler</button>
+        <button type="button" class="workspace-tab-btn btn ghost sm" data-tab="tab-topology">🗺️ Network Topology</button>
+        <button type="button" class="workspace-tab-btn btn ghost sm" data-tab="tab-notes">📝 Investigation Notes</button>
+      </div>
+
+      <!-- Tab Content 1: Terminal Console -->
+      <section id="tab-terminal" class="workspace-tab-pane terminal-container" style="min-height: 520px;">
+        <div class="terminal-header">
+          <div class="terminal-window-controls">
+            <span class="btn-close"></span>
+            <span class="btn-min"></span>
+            <span class="btn-max"></span>
+          </div>
+          <div class="terminal-title">
+            <span>analyst@nullbyte-range:~/workspace (Safe Virtual Shell)</span>
+          </div>
+          <div class="terminal-actions">
+            <button type="button" class="terminal-action-btn" id="clearTermBtn">Clear Buffer</button>
+            <span class="hud-badge info">100% LOCAL SANDBOX</span>
+          </div>
+        </div>
+
+        <!-- Terminal Output Area -->
+        <div id="terminalOutput" class="terminal-screen crt-glow">
+          <div class="terminal-line system">
+================================================================================
+  NULLBYTE RANGE 2.0 — ISOLATED CYBER DEFENSE PRACTICE ARENA
+  Scenario: {{ challenge.title }} ({{ challenge.category.name }})
+  Objective: {{ challenge.objective }}
+================================================================================
+[INFO] Virtual filesystem mounted at /workspace.
+[INFO] Deterministic analyst telemetry simulator ACTIVE.
+Type 'help' to view forensic commands or click quick triage buttons above.
+          </div>
+        </div>
+
+        <!-- Terminal Input Prompt -->
+        <form id="terminalForm" class="terminal-prompt-bar">
+          {% csrf_token %}
+          <span class="terminal-prompt-prefix">analyst@range:~$</span>
+          <input type="text" id="terminalInput" class="terminal-input-field" name="command" autocomplete="off" autofocus spellcheck="false" placeholder="Type a safe command (e.g. ls, cat, grep, entropy, status, answer)...">
+          <span class="terminal-tab-hint">TAB: Auto-complete · ↑/↓: History</span>
+          <button type="submit" style="display: none;">Execute</button>
+        </form>
+      </section>
+
+      <!-- Tab Content 2: SIEM Log Query Builder -->
+      <section id="tab-siem" class="workspace-tab-pane" style="display: none;">
+        <div id="simSiemWorkbench"></div>
+      </section>
+
+      <!-- Tab Content 3: Packet Disassembler -->
+      <section id="tab-packet" class="workspace-tab-pane" style="display: none;">
+        <div id="simPacketWorkbench"></div>
+      </section>
+
+      <!-- Tab Content 4: Network Topology -->
+      <section id="tab-topology" class="workspace-tab-pane panel" style="display: none;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span class="eyebrow">LAB SUBNET TOPOLOGY GRAPH</span>
+          <small style="color: var(--muted); font-family: var(--mono);">Interactive Canvas Nodes</small>
+        </div>
+        <canvas id="simTopologyCanvas" style="width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #03080a;"></canvas>
+      </section>
+
+      <!-- Tab Content 5: Investigation Notes Scratchpad -->
+      <section id="tab-notes" class="workspace-tab-pane panel" style="display: none;">
+        <span class="eyebrow">PERSISTENT INVESTIGATION SCRATCHPAD</span>
+        <h3 style="margin: 6px 0 12px;">Analyst Notes & Hypotheses</h3>
+        <form method="post" action="{% url 'save_note' challenge.slug %}" class="stack">
+          {% csrf_token %}
+          <textarea name="body" id="arenaNotesTextarea" rows="12" placeholder="Record evidence timestamps, attacker IPs, correlation markers, and mitigation notes here...">{{ note.body }}</textarea>
+          <div class="row">
+            <button type="submit" class="btn primary">Save Investigation Notes</button>
+            <span id="notesAutoSaveStatus" style="color: var(--success); font-family: var(--mono); font-size: 11px;">✓ Autosaved locally</span>
+          </div>
+        </form>
+      </section>
+    </div>
+
+    <!-- Right Sidebar: Live Telemetry & Playbook Checklist -->
+    <aside style="display: flex; flex-direction: column; gap: 16px;">
+      <!-- Live Telemetry Stream Feed -->
+      <section class="panel" style="flex: 1; display: flex; flex-direction: column; min-height: 280px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <span class="eyebrow"><i class="pulse"></i>LIVE TELEMETRY FEED</span>
+          <div style="display: flex; gap: 4px;">
+            <button type="button" class="btn sm ghost telemetry-filter-btn active" data-filter="all">ALL</button>
+            <button type="button" class="btn sm ghost telemetry-filter-btn" data-filter="warning">WARN</button>
+            <button type="button" class="btn sm ghost telemetry-filter-btn" data-filter="danger">DANGER</button>
+          </div>
+        </div>
+
+        <div id="eventStream" class="events" style="flex: 1; max-height: 420px; overflow-y: auto;">
+          <div style="color: var(--muted); font-size: 11px; padding: 8px;">Polling local sensor telemetry bus...</div>
+        </div>
+      </section>
+
+      <!-- Incident Triage Playbook Checklist -->
+      <section class="panel">
+        <span class="eyebrow">TRIAGE PLAYBOOK CHECKLIST</span>
+        <h3 style="margin-top: 6px;">Defensive Workflow</h3>
+        <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 12px; font-size: 13px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="step1" style="width: auto;">
+            <span>1. Review mission brief &amp; <code>README.txt</code></span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="step2" style="width: auto;">
+            <span>2. Inspect log files with <code>grep</code></span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="step3" style="width: auto;">
+            <span>3. Calculate payload <code>entropy</code></span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="step4" style="width: auto;">
+            <span>4. Test marker: <code>answer &lt;marker&gt;</code></span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+            <input type="checkbox" id="step5" style="width: auto;">
+            <span>5. Verify flag token in modal</span>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Flag Verification Modal Drawer -->
+  <div id="flagModalBackdrop" class="palette-backdrop">
+    <div class="palette-modal" style="width: min(520px, 95vw);">
+      <div class="palette-search" style="justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="font-size: 18px;">🚩</span>
+          <b style="font-size: 15px; color: var(--text);">Submit Validation Flag</b>
+        </div>
+        <button type="button" class="btn ghost sm" id="closeFlagModalBtn">✕</button>
+      </div>
+
+      <div style="padding: 24px;">
+        <p style="color: var(--muted); font-size: 13px; margin-bottom: 16px;">
+          Enter the validation flag recovered during your forensic triage (e.g. <code>FLAG{...}</code> or scenario marker).
+        </p>
+
+        <form method="post" action="{% url 'challenge' challenge.slug %}">
+          {% csrf_token %}
+          <div class="form-field">
+            <input type="text" name="flag" id="modalFlagInput" placeholder="FLAG{...}" required autocomplete="off" style="font-family: var(--mono); font-size: 15px; padding: 12px 14px;">
+          </div>
+          <button type="submit" name="flag" value="1" class="btn primary full" style="margin-top: 14px;">
+            Verify Evidence (+{{ challenge.points }} pts)
+          </button>
+        </form>
+
+        {% if completion %}
+          <div style="margin-top: 14px; padding: 10px 14px; background: rgba(115, 246, 172, 0.12); border: 1px solid rgba(115, 246, 172, 0.3); border-radius: 6px; color: var(--success); font-size: 12px; font-weight: bold;">
+            ✓ Completed previously for {{ completion.awarded_points }} points.
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script defer src="{% static 'js/pages/simulation.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Operator Settings · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page narrow">
+  <!-- Profile Page Header -->
+  <div class="pagehead">
+    <div>
+      <span class="eyebrow">
+        <i class="pulse"></i>OPERATOR SETTINGS & PREFERENCES
+      </span>
+      <h1>Operator Profile</h1>
+      <p>Configure your local learning objectives, difficulty preferences, and profile display settings.</p>
+    </div>
+  </div>
+
+  <!-- Profile Configuration Form -->
+  <form method="post" class="panel form">
+    {% csrf_token %}
+
+    {% for field in form %}
+      <label class="form-field{% if field.errors %} has-error{% endif %}">
+        <span>{{ field.label }}</span>
+        {{ field }}
+        {% if field.help_text %}
+          <small class="help-text">{{ field.help_text|safe }}</small>
+        {% endif %}
+        {% for e in field.errors %}
+          <small class="field-error">{{ e }}</small>
+        {% endfor %}
+      </label>
+    {% endfor %}
+
+    <div style="margin-top: 10px;">
+      <button type="submit" class="btn primary">Save Profile Preferences</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

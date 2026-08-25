@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}MITRE ATT&CK Matrix · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page">
+  <div class="pagehead">
+    <div>
+      <span class="eyebrow"><i class="pulse"></i>DEFENSIVE FRAMEWORK</span>
+      <h1>MITRE ATT&CK Navigator</h1>
+      <p>Interactive tactic and technique coverage matrix mapped directly to defensive practice scenarios.</p>
+    </div>
+  </div>
+
+  <div class="mitre-grid">
+    <!-- Initial Access -->
+    <div class="mitre-column">
+      <div class="mitre-header">
+        <span>TA0001: Initial Access</span>
+        <small>12 Labs</small>
+      </div>
+      <div class="mitre-cells">
+        <div class="mitre-card covered">
+          <b>T1190: Exploit Public App</b>
+          <small>Status: Covered (10 Labs)</small>
+        </div>
+        <div class="mitre-card covered">
+          <b>T1078: Valid Accounts</b>
+          <small>Status: Covered (2 Labs)</small>
+        </div>
+        <div class="mitre-card uncovered">
+          <b>T1566: Phishing</b>
+          <small>Status: Planned</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Execution -->
+    <div class="mitre-column">
+      <div class="mitre-header">
+        <span>TA0002: Execution</span>
+        <small>14 Labs</small>
+      </div>
+      <div class="mitre-cells">
+        <div class="mitre-card covered">
+          <b>T1059: Command Interpreter</b>
+          <small>Status: Covered (8 Labs)</small>
+        </div>
+        <div class="mitre-card covered">
+          <b>T1204: User Execution</b>
+          <small>Status: Covered (6 Labs)</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Persistence -->
+    <div class="mitre-column">
+      <div class="mitre-header">
+        <span>TA0003: Persistence</span>
+        <small>10 Labs</small>
+      </div>
+      <div class="mitre-cells">
+        <div class="mitre-card covered">
+          <b>T1098: Account Manipulation</b>
+          <small>Status: Covered (5 Labs)</small>
+        </div>
+        <div class="mitre-card covered">
+          <b>T1136: Create Account</b>
+          <small>Status: Covered (5 Labs)</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Privilege Escalation -->
+    <div class="mitre-column">
+      <div class="mitre-header">
+        <span>TA0004: Priv Escalation</span>
+        <small>15 Labs</small>
+      </div>
+      <div class="mitre-cells">
+        <div class="mitre-card covered">
+          <b>T1548: Abuse Elevation</b>
+          <small>Status: Covered (9 Labs)</small>
+        </div>
+        <div class="mitre-card covered">
+          <b>T1068: Exploitation for Priv</b>
+          <small>Status: Covered (6 Labs)</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Defense Evasion -->
+    <div class="mitre-column">
+      <div class="mitre-header">
+        <span>TA0005: Defense Evasion</span>
+        <small>18 Labs</small>
+      </div>
+      <div class="mitre-cells">
+        <div class="mitre-card covered">
+          <b>T1070: Indicator Removal</b>
+          <small>Status: Covered (10 Labs)</small>
+        </div>
+        <div class="mitre-card covered">
+          <b>T1027: Obfuscated Files</b>
+          <small>Status: Covered (8 Labs)</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- Credential Access -->
+    <div class="mitre-column">
+      <div class="mitre-header">
+        <span>TA0006: Cred Access</span>
+        <small>16 Labs</small>
+      </div>
+      <div class="mitre-cells">
+        <div class="mitre-card covered">
+          <b>T1110: Brute Force</b>
+          <small>Status: Covered (10 Labs)</small>
+        </div>
+        <div class="mitre-card covered">
+          <b>T1552: Unsecured Credentials</b>
+          <small>Status: Covered (6 Labs)</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

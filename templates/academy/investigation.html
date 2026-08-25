@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Investigation Workbench · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page">
+  <div class="pagehead">
+    <div>
+      <span class="eyebrow"><i class="pulse"></i>FORENSIC INVESTIGATION WORKBENCH</span>
+      <h1>Telemetry & Packet Analyzer</h1>
+      <p>100% local analysis workbench with SIEM log query filter, PCAP protocol decoder, and subnet topology visualizer.</p>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 24px;">
+    <!-- SIEM Telemetry Analyzer Container -->
+    <div id="siemWorkbench"></div>
+
+    <!-- Packet Inspector Container -->
+    <div id="packetWorkbench"></div>
+
+    <!-- Network Topology Graph Canvas -->
+    <div class="panel">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <span class="eyebrow">LAB NETWORK TOPOLOGY GRAPH</span>
+        <small style="color: var(--faint); font-family: var(--mono);">DRAG NODES TO REORGANIZE</small>
+      </div>
+      <canvas id="networkGraphCanvas" style="width: 100%; border: 1px solid var(--line); border-radius: 8px; background: #030a0d;"></canvas>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.NullByteSiem) {
+      new window.NullByteSiem('siemWorkbench');
+    }
+    if (window.NullBytePacketInspector) {
+      new window.NullBytePacketInspector('packetWorkbench');
+    }
+    if (window.NullByteNetworkGraph) {
+      new window.NullByteNetworkGraph('networkGraphCanvas');
+    }
+  });
+</script>
+{% endblock %}

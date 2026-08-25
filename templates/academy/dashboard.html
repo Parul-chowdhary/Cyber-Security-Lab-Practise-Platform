@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Command Center · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page">
+  <!-- Dashboard Page Header HUD -->
+  <div class="pagehead">
+    <div>
+      <span class="eyebrow">
+        <i class="pulse"></i>OPERATOR COMMAND CENTER
+      </span>
+      <h1>Welcome back, {{ user.username }}.</h1>
+      <p>Analyze real-time training telemetry, monitor active simulator sessions, and track your defensive skill coverage.</p>
+    </div>
+    <div class="row">
+      <a class="btn primary" href="{% url 'catalog' %}">Launch New Lab →</a>
+    </div>
+  </div>
+
+  <!-- Key Performance Metrics Grid -->
+  <div class="stats">
+    <article>
+      <small>ACADEMY SCORE</small>
+      <strong data-count="{{ score }}">0</strong>
+      <span>awarded points</span>
+    </article>
+
+    <article>
+      <small>LAB COVERAGE</small>
+      <strong>{{ completed_count }}/{{ total }}</strong>
+      <span>{{ progress_percent }}% scenarios completed</span>
+    </article>
+
+    <article>
+      <small>TRIAGE ACCURACY</small>
+      <strong>{{ analytics.accuracy }}%</strong>
+      <span>{{ analytics.attempt_count }} total submissions</span>
+    </article>
+
+    <article>
+      <small>SESSIONS LAUNCHED</small>
+      <strong>{{ analytics.session_count }}</strong>
+      <span>simulator instances</span>
+    </article>
+  </div>
+
+  <!-- Main Grid Layout -->
+  <div class="grid">
+    <!-- Active Simulator Sessions -->
+    <section class="panel wide">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <span class="eyebrow"><i class="pulse"></i>LIVE RUNTIMES</span>
+          <h2>Active Practice Environments</h2>
+        </div>
+      </div>
+
+      {% for s in active_sessions %}
+        <a class="feed" href="{% url 'simulation' s.challenge.slug %}?session={{ s.pk }}">
+          <i class="pulse"></i>
+          <div>
+            <b>{{ s.challenge.title }}</b>
+            <span>Status: {{ s.state|upper }} · Expires in {{ s.expires_at|timeuntil }}</span>
+          </div>
+          <span class="btn ghost sm">Open Workspace →</span>
+        </a>
+      {% empty %}
+        <div class="empty">
+          <p>No running lab environments right now.</p>
+          <a class="btn primary sm" href="{% url 'catalog' %}" style="margin-top: 12px; display: inline-block;">Browse Lab Catalog</a>
+        </div>
+      {% endfor %}
+    </section>
+
+    <!-- Recent Completions Feed -->
+    <section class="panel">
+      <span class="eyebrow">MISSION LOG</span>
+      <h2>Recent Completions</h2>
+      {% for c in recent_completions %}
+        <div class="feed">
+          <i style="color: var(--success); font-style: normal; font-weight: bold;">✓</i>
+          <div>
+            <b>{{ c.challenge.title }}</b>
+            <span>+{{ c.awarded_points }} pts · {{ c.completed_at|timesince }} ago</span>
+          </div>
+        </div>
+      {% empty %}
+        <div class="empty">Your completed labs will appear here.</div>
+      {% endfor %}
+    </section>
+
+    <!-- Threat Radar Widget -->
+    <section class="panel" style="display: flex; flex-direction: column; align-items: center; text-align: center;">
+      <span class="eyebrow">LOCAL RADAR HUD</span>
+      <h2>Synthetic Threat Monitor</h2>
+      <canvas id="dashboardRadar" style="max-width: 100%; height: auto; margin-top: 10px;"></canvas>
+      <small style="color: var(--faint); font-family: var(--mono); margin-top: 8px;">100% Local Simulation · No Network Telemetry</small>
+    </section>
+
+    <!-- Learning Paths & Curriculum Tracks -->
+    <section class="panel wide">
+      <span class="eyebrow">CURRICULUM ROADMAP</span>
+      <h2>Defensive Learning Tracks</h2>
+      {% for path in paths %}
+        <div class="path">
+          <div>
+            <b style="font-size: 15px;">{{ path.title }}</b>
+            <span style="color: var(--muted); font-size: 13px; margin-top: 4px;">{{ path.description|truncatechars:140 }}</span>
+          </div>
+          <div style="text-align: right; flex: 0 0 auto;">
+            <b class="diff {{ path.difficulty }}">{{ path.difficulty|upper }}</b>
+            <span style="display: block; margin-top: 4px; font-family: var(--mono);">{{ path.challenge_count }} Labs</span>
+          </div>
+        </div>
+      {% endfor %}
+    </section>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    if (window.NullByteThreatRadar) {
+      new window.NullByteThreatRadar('dashboardRadar');
+    }
+  });
+</script>
+{% endblock %}

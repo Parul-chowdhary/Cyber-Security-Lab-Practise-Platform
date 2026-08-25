@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}Lab Catalog · 120 Defensive Scenarios · NullByte Range{% endblock %}
+
+{% block content %}
+<section class="shell page">
+  <!-- Catalog Header -->
+  <div class="pagehead">
+    <div>
+      <span class="eyebrow">
+        <i class="pulse"></i>120 LOCAL PRACTICE SCENARIOS · 10 DOMAINS
+      </span>
+      <h1>Defensive Training Catalog</h1>
+      <p>Filter by domain category, operational mode, and difficulty tier. Every scenario runs in a local deterministic sandbox without external APIs.</p>
+    </div>
+  </div>
+
+  <!-- Search & Filter Form -->
+  <form class="filters" method="get">
+    <input type="text" name="q" value="{{ request.GET.q }}" placeholder="Search labs by title, keyword, or scenario key..." autofocus>
+    
+    <select name="difficulty">
+      <option value="">All Difficulties</option>
+      <option value="beginner" {% if request.GET.difficulty == 'beginner' %}selected{% endif %}>Beginner</option>
+      <option value="intermediate" {% if request.GET.difficulty == 'intermediate' %}selected{% endif %}>Intermediate</option>
+      <option value="advanced" {% if request.GET.difficulty == 'advanced' %}selected{% endif %}>Advanced</option>
+    </select>
+
+    <select name="mode">
+      <option value="">All Operating Modes</option>
+      <option value="guided" {% if request.GET.mode == 'guided' %}selected{% endif %}>Guided</option>
+      <option value="investigation" {% if request.GET.mode == 'investigation' %}selected{% endif %}>Investigation</option>
+      <option value="incident" {% if request.GET.mode == 'incident' %}selected{% endif %}>Incident Response</option>
+      <option value="assessment" {% if request.GET.mode == 'assessment' %}selected{% endif %}>Assessment</option>
+    </select>
+
+    <button type="submit" class="btn primary">Apply Filters</button>
+  </form>
+
+  <!-- Labs Grid -->
+  <div class="labs">
+    {% for lab in challenges %}
+      <a class="lab reveal" href="{% url 'challenge' lab.slug %}">
+        <div>
+          <span style="font-weight: 700; color: var(--accent);">{{ lab.category.name }}</span>
+          <b class="diff {{ lab.difficulty }}">{{ lab.get_difficulty_display }}</b>
+        </div>
+        
+        <h3>{{ lab.title }}</h3>
+        <p>{{ lab.summary }}</p>
+        
+        <footer>
+          <span>⏱ {{ lab.estimated_minutes }} min</span>
+          <span>⭐ {{ lab.points }} pts</span>
+          {% if lab.id in completed_ids %}
+            <b style="color: var(--success); font-weight: 800;">✓ Completed</b>
+          {% else %}
+            <span style="color: var(--muted);">{{ lab.get_mode_display }}</span>
+          {% endif %}
+        </footer>
+      </a>
+    {% empty %}
+      <div class="empty panel" style="grid-column: 1 / -1;">
+        <h3>No matching scenarios found</h3>
+        <p style="margin-top: 8px;">Try clearing filters or searching for terms like "auth", "token", "pipeline", or "log".</p>
+        <a href="{% url 'catalog' %}" class="btn ghost sm" style="margin-top: 14px;">Reset All Filters</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

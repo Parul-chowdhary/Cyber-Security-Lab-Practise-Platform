@@ -1,0 +1,108 @@
+{% load static %}<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="NullByte Range 2.0 - Local-first defensive cyber practice platform. Zero external APIs or cloud dependencies.">
+  <title>{% block title %}NullByte Range · Industrial Cyber Defense{% endblock %}</title>
+
+  <!-- Core Local Design System (Zero External CDNs/APIs) -->
+  <link rel="stylesheet" href="{% static 'css/animations.css' %}">
+  <link rel="stylesheet" href="{% static 'css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/terminal.css' %}">
+  <link rel="stylesheet" href="{% static 'css/advanced-components.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+
+  <!-- Core Local JavaScript Modules -->
+  <script defer src="{% static 'js/components/audio-fx.js' %}"></script>
+  <script defer src="{% static 'js/components/terminal-engine.js' %}"></script>
+  <script defer src="{% static 'js/components/siem-analyzer.js' %}"></script>
+  <script defer src="{% static 'js/components/packet-inspector.js' %}"></script>
+  <script defer src="{% static 'js/components/threat-radar.js' %}"></script>
+  <script defer src="{% static 'js/components/network-topology.js' %}"></script>
+  <script defer src="{% static 'js/components/webgl-cyber-visualizer.js' %}"></script>
+  <script defer src="{% static 'js/components/ai-threat-analyzer.js' %}"></script>
+  <script defer src="{% static 'js/components/advanced-dashboard.js' %}"></script>
+  <script defer src="{% static 'js/components/gamification-engine.js' %}"></script>
+  <script defer src="{% static 'js/components/threat-simulation-engine.js' %}"></script>
+  <script defer src="{% static 'js/components/collaboration-engine.js' %}"></script>
+  <script defer src="{% static 'js/components/compliance-auditor.js' %}"></script>
+  <script defer src="{% static 'js/app.js' %}"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <!-- Ambient background glow fields -->
+  <div class="ambient a"></div>
+  <div class="ambient b"></div>
+
+  <!-- Topbar Header HUD -->
+  <header class="topbar">
+    <a class="brand" href="{% url 'home' %}">
+      <i>N</i>
+      <span>NULLBYTE <b>RANGE</b></span>
+    </a>
+
+    <nav>
+      <a href="{% url 'practice_arena' %}" style="color: var(--accent); font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+        <i class="pulse"></i>⚡ Practice Arena
+      </a>
+      <a href="{% url 'catalog' %}">Labs & Catalog</a>
+      <a href="{% url 'matrix' %}">MITRE Matrix</a>
+      <a href="{% url 'investigation' %}">Investigation</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard' %}">Command Center</a>
+        <a href="{% url 'leaderboard' %}">Leaderboard</a>
+      {% endif %}
+    </nav>
+
+    <div class="actions">
+      <!-- Audio FX Synthesizer Toggle -->
+      <button type="button" class="audio-toggle-btn" data-audio-toggle title="Toggle Web Audio Synthesizer">
+        🔊 <small>SFX</small>
+      </button>
+
+      <!-- Theme is intentionally locked to Dark Industrial for visual consistency. -->
+
+      {% if user.is_authenticated %}
+        <a href="{% url 'profile' %}" class="avatar" title="{{ user.username }} (Operator Profile)">
+          {{ user.username|first|upper }}
+        </a>
+        <form method="post" action="{% url 'logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn ghost sm">Sign out</button>
+        </form>
+      {% else %}
+        <a class="btn ghost" href="{% url 'login' %}">Sign in</a>
+        <a class="btn primary" href="{% url 'register' %}">Create account</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Flash Toast Messages -->
+  {% if messages %}
+    <div class="toasts">
+      {% for m in messages %}
+        <div class="toast {{ m.tags }}">{{ m }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Main Application Content Shell -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Industrial Footer -->
+  <footer class="site-footer">
+    <div>
+      <b>NullByte Range v2.0 Industrial</b>
+      <p style="color: var(--faint); font-size: 11px; margin-top: 4px;">Local-first defensive cyber practice platform · Zero API keys · 100% self-contained simulator</p>
+    </div>
+    <div style="font-family: var(--mono); font-size: 11px; color: var(--faint);">
+      <span>STATUS: OPERATIONAL</span> · <span>LOCAL SANDBOX</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

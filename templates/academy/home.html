@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}NullByte Range · Industrial Cyber Defense Academy{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="shell hero">
+  <div class="reveal">
+    <span class="eyebrow">
+      <i class="pulse"></i>LOCAL DEFENSIVE RANGE · 100% OFFLINE & SAFE
+    </span>
+    <h1>
+      Train like an analyst.<br>
+      <em>Investigate like it matters.</em>
+    </h1>
+    <p>
+      120 synthetic defensive practice labs covering authentication triage, SIEM log correlation, network protocol analysis, CI/CD pipeline auditing, access control review, and incident mitigation without any external APIs.
+    </p>
+
+    <div class="row" style="margin-top: 28px;">
+      {% if user.is_authenticated %}
+        <a class="btn primary big" href="{% url 'dashboard' %}">Open Command Center →</a>
+      {% else %}
+        <a class="btn primary big" href="{% url 'register' %}">Start Training Free →</a>
+        <a class="btn big" href="{% url 'catalog' %}">Explore 120 Labs</a>
+      {% endif %}
+    </div>
+
+    <div class="trust">
+      <span>120 Practice Labs</span>
+      <span>10 Domains</span>
+      <span>Safe Terminal Simulator</span>
+      <span>Zero External APIs</span>
+      <span>Deterministic Telemetry</span>
+    </div>
+  </div>
+
+  <!-- Interactive Terminal Simulator Preview Panel -->
+  <div class="hero-console reveal">
+    <div class="windowbar">
+      <i></i><i></i><i></i>
+      <span>range://operations-telemetry</span>
+      <b>LIVE SANDBOX</b>
+    </div>
+    <div class="metrics">
+      <div>
+        <small>DEFENSIVE LABS</small>
+        <strong data-count="120">0</strong>
+      </div>
+      <div>
+        <small>SCENARIO DOMAINS</small>
+        <strong data-count="10">0</strong>
+      </div>
+    </div>
+    <pre><span>analyst@range:~$</span> status
+[INFO] Environment health: NOMINAL
+[INFO] Active sensor telemetry: INGESTING
+<span>analyst@range:~$</span> grep -i "failed" auth_events_042.log
+2026-08-25 09:12:04 [WARN] AUTH_FAIL user=admin ip=10.0.4.12
+2026-08-25 09:12:06 [WARN] AUTH_FAIL user=admin ip=10.0.4.12
+<b>✓ Correlation marker identified: BRUTE_FORCE_PATTERN</b></pre>
+  </div>
+</section>
+
+<!-- Curriculum Domains Section -->
+<section class="shell section">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">PRACTICE CURRICULUM</span>
+      <h2>Built for repeatable, realistic training</h2>
+    </div>
+    <p>
+      Every scenario runs a self-contained local simulator. It teaches real-world defensive telemetry correlation without ever sending network traffic or calling host shell binaries.
+    </p>
+  </div>
+
+  <div class="cards">
+    <article class="card reveal">
+      <i>🛡️</i>
+      <h3>Authentication & Access Control</h3>
+      <p>Analyze brute-force waves, credential stuffing attacks, IDOR vulnerabilities, and broken session tokens from synthetic log archives.</p>
+    </article>
+
+    <article class="card reveal">
+      <i>⚡</i>
+      <h3>SIEM Telemetry & Detection</h3>
+      <p>Write correlation queries, identify lateral movement traces, evaluate YARA signatures, and flag suspicious processes.</p>
+    </article>
+
+    <article class="card reveal">
+      <i>🔍</i>
+      <h3>Network Traffic & Forensics</h3>
+      <p>Inspect synthetic packet captures (PCAP), parse protocol handshakes, dissect encrypted TLS metadata, and track anomaly streams.</p>
+    </article>
+  </div>
+</section>
+
+<!-- Featured Scenarios Grid -->
+{% if featured %}
+<section class="shell section">
+  <div class="heading">
+    <div>
+      <span class="eyebrow">FEATURED SCENARIOS</span>
+      <h2>Enter the training range</h2>
+    </div>
+    <a href="{% url 'catalog' %}" class="btn ghost">View All 120 Labs →</a>
+  </div>
+
+  <div class="labs">
+    {% for lab in featured %}
+      <a class="lab reveal" href="{% url 'challenge' lab.slug %}">
+        <div>
+          <span>{{ lab.category.name }}</span>
+          <b class="diff {{ lab.difficulty }}">{{ lab.get_difficulty_display }}</b>
+        </div>
+        <h3>{{ lab.title }}</h3>
+        <p>{{ lab.summary }}</p>
+        <footer>
+          <span>⏱ {{ lab.estimated_minutes }} min</span>
+          <span>⭐ {{ lab.points }} pts</span>
+          <span>{{ lab.get_mode_display }}</span>
+        </footer>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
